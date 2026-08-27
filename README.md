@@ -22,6 +22,7 @@ A developer tool that ingests code snippets (or entire folders of legacy source 
 ├── samples/
 │   └── legacy_example.py   # Demo legacy snippet (poor naming, nested logic)
 ├── docs/               # Generated output from batch runner (git-ignored)
+├── cobol_to_java_assistant/ # 🆕 Specialized COBOL-to-Java Modernization Tool
 ├── .env.example        # Environment template — copy to .env
 ├── requirements.txt
 └── README.md
@@ -75,6 +76,16 @@ python batch_runner.py samples/ --out docs/output
 | `GEMINI_MODEL`   | `gemini-1.5-flash` | Model to use (`flash` or `pro`)            |
 | `FLASK_PORT`     | `5000`             | Port for the web interface                 |
 | `FLASK_DEBUG`    | `false`            | Enable Flask debug mode                    |
+
+---
+
+## 🏢 COBOL-to-Java Assistant (New)
+
+The repository now includes a specialized **[COBOL-to-Java Legacy Code Modernization Assistant](./cobol_to_java_assistant/README.md)** located in the `cobol_to_java_assistant/` directory.
+
+- Features a dedicated frontend and LLM prompts fine-tuned for translating COBOL (`PIC` clauses, fixed-point math) into idiomatic Java.
+- Generates migration notes, tests, and a summary tailored for legacy modernization.
+- See the [COBOL Assistant README](./cobol_to_java_assistant/README.md) for its specific setup and batch processing instructions.
 
 ---
 
