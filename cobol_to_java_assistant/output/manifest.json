@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-08-27T06:48:27Z",
+  "total_files": 2,
+  "successful": 2,
+  "failed": 0,
+  "results": [
+    {
+      "original_file": "interest.cbl",
+      "report_file": "interest_migration_report.md",
+      "status": "success",
+      "summary_preview": "This COBOL program (INTEREST-CALC) processes a sequential input file of customer bank accounts ('ACC..."
+    },
+    {
+      "original_file": "payroll.cbl",
+      "report_file": "payroll_migration_report.md",
+      "status": "success",
+      "summary_preview": "The COBOL program (PAYROLL-CALC) processes employee records from a line-sequential input file ('EMP-..."
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COBOL-to-Java Legacy Modernization</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Syntax Highlighting -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header glass">
+            <div class="logo">
+                <div class="logo-icon">⚡</div>
+                <h1>COBOL<span class="gradient-text">2</span>Java</h1>
+            </div>
+            <div class="subtitle">AI Legacy Modernization Assistant</div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-layout">
+            
+            <!-- Left Panel: Input -->
+            <section class="panel input-panel glass">
+                <div class="panel-header">
+                    <h2>Source COBOL</h2>
+                    <div class="actions">
+                        <button id="load-payroll-btn" class="btn btn-secondary btn-sm">Load Payroll</button>
+                        <button id="load-interest-btn" class="btn btn-secondary btn-sm">Load Interest</button>
+                    </div>
+                </div>
+                
+                <textarea id="cobol-input" class="code-editor fira-code" placeholder="Paste your COBOL code here..."></textarea>
+                
+                <div class="panel-footer">
+                    <button id="analyze-btn" class="btn btn-primary btn-glow">
+                        <span class="btn-text">Modernize to Java</span>
+                        <div class="loader hidden" id="btn-loader"></div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Panel: Output -->
+            <section class="panel output-panel glass">
+                <div class="panel-header">
+                    <h2>Migration Package</h2>
+                    
+                    <div class="tabs">
+                        <button class="tab-btn active" data-target="tab-summary">Summary</button>
+                        <button class="tab-btn" data-target="tab-java">Java Code</button>
+                        <button class="tab-btn" data-target="tab-notes">Migration Notes</button>
+                        <button class="tab-btn" data-target="tab-tests">Tests</button>
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="empty-state">
+                    <div class="icon">✨</div>
+                    <p>Enter COBOL code and click Modernize to generate the migration package.</p>
+                </div>
+                
+                <!-- Loading State -->
+                <div id="loading-state" class="loading-state hidden">
+                    <div class="spinner"></div>
+                    <p>Analyzing COBOL AST & Mapping logic to Java...</p>
+                </div>
+
+                <!-- Result Content -->
+                <div id="result-content" class="result-content hidden">
+                    
+                    <!-- Tab: Summary -->
+                    <div id="tab-summary" class="tab-pane active">
+                        <div class="card">
+                            <h3>Business Logic Summary</h3>
+                            <p id="res-summary" class="prose"></p>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Java Code -->
+                    <div id="tab-java" class="tab-pane hidden">
+                        <div class="code-header">
+                            <span>Modernized Java</span>
+                            <button id="copy-java-btn" class="btn btn-icon" title="Copy to clipboard">📋</button>
+                        </div>
+                        <pre><code id="res-java" class="language-java fira-code"></code></pre>
+                    </div>
+
+                    <!-- Tab: Notes -->
+                    <div id="tab-notes" class="tab-pane hidden">
+                        <div class="card warning-card">
+                            <h3>Human Review Required</h3>
+                            <ul id="res-notes" class="note-list"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Tests -->
+                    <div id="tab-tests" class="tab-pane hidden">
+                        <div class="card success-card">
+                            <h3>Suggested Test Cases</h3>
+                            <ul id="res-tests" class="note-list"></ul>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+        </main>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const cobolInput = document.getElementById('cobol-input');
+            const btnLoader = document.getElementById('btn-loader');
+            const btnText = document.querySelector('.btn-text');
+            
+            const emptyState = document.getElementById('empty-state');
+            const loadingState = document.getElementById('loading-state');
+            const resultContent = document.getElementById('result-content');
+            
+            // Result elements
+            const resSummary = document.getElementById('res-summary');
+            const resJava = document.getElementById('res-java');
+            const resNotes = document.getElementById('res-notes');
+            const resTests = document.getElementById('res-tests');
+
+            // Tabs
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabPanes = document.querySelectorAll('.tab-pane');
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    tabPanes.forEach(p => p.classList.add('hidden'));
+                    
+                    btn.classList.add('active');
+                    document.getElementById(btn.dataset.target).classList.remove('hidden');
+                    document.getElementById(btn.dataset.target).classList.add('active');
+                });
+            });
+
+            // Sample loaders
+            document.getElementById('load-payroll-btn').addEventListener('click', async () => {
+                cobolInput.value = "Loading payroll sample...";
+                try {
+                    const res = await fetch('/static/samples/payroll.cbl');
+                    if (res.ok) {
+                        cobolInput.value = await res.text();
+                    } else {
+                        cobolInput.value = "Failed to load sample.";
+                    }
+                } catch (e) {
+                    cobolInput.value = "Error loading sample.";
+                }
+            });
+
+            document.getElementById('load-interest-btn').addEventListener('click', async () => {
+                cobolInput.value = "Loading interest sample...";
+                try {
+                    const res = await fetch('/static/samples/interest.cbl');
+                    if (res.ok) {
+                        cobolInput.value = await res.text();
+                    } else {
+                        cobolInput.value = "Failed to load sample.";
+                    }
+                } catch (e) {
+                    cobolInput.value = "Error loading sample.";
+                }
+            });
+
+            // Copy button
+            document.getElementById('copy-java-btn').addEventListener('click', () => {
+                navigator.clipboard.writeText(resJava.textContent);
+                const btn = document.getElementById('copy-java-btn');
+                const origText = btn.textContent;
+                btn.textContent = '✅';
+                setTimeout(() => btn.textContent = origText, 2000);
+            });
+
+            // Analyze action
+            analyzeBtn.addEventListener('click', async () => {
+                const snippet = cobolInput.value.trim();
+                if (!snippet) {
+                    alert("Please enter COBOL code.");
+                    return;
+                }
+
+                // UI Loading state
+                analyzeBtn.disabled = true;
+                btnLoader.classList.remove('hidden');
+                btnText.textContent = "Analyzing...";
+                
+                emptyState.classList.add('hidden');
+                resultContent.classList.add('hidden');
+                loadingState.classList.remove('hidden');
+
+                try {
+                    const response = await fetch('/analyze', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ snippet })
+                    });
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error || "An unknown error occurred.");
+                    }
+
+                    // Populate UI
+                    resSummary.textContent = data.summary;
+                    
+                    resJava.textContent = data.java_code;
+                    resJava.removeAttribute('data-highlighted');
+                    hljs.highlightElement(resJava);
+
+                    resNotes.innerHTML = '';
+                    data.migration_notes.forEach(note => {
+                        const li = document.createElement('li');
+                        li.textContent = note;
+                        resNotes.appendChild(li);
+                    });
+
+                    resTests.innerHTML = '';
+                    data.test_recommendations.forEach(test => {
+                        const li = document.createElement('li');
+                        li.textContent = test;
+                        resTests.appendChild(li);
+                    });
+
+                    // Show results
+                    loadingState.classList.add('hidden');
+                    resultContent.classList.remove('hidden');
+                    
+                    // Reset to first tab
+                    tabBtns[0].click();
+
+                } catch (err) {
+                    alert("Error: " + err.message);
+                    loadingState.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                } finally {
+                    analyzeBtn.disabled = false;
+                    btnLoader.classList.add('hidden');
+                    btnText.textContent = "Modernize to Java";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
